@@ -187,7 +187,7 @@ export default function InnerServiceSection({ section, sectionId, index = 0 }) {
               <div className="w-full md:w-[620px]">
                 {service.description_text && (
                   <div
-                    className="text-[14px] font-normal sm:text-[16px] md:text-[18px] leading-[1.6] md:leading-[1.7]"
+                    className="text-[14px] font-normal sm:text-[16px] md:text-[18px] leading-[1.6] md:leading-[1.7] [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:opacity-80"
                     dangerouslySetInnerHTML={{ __html: service.description_text }}
                   />
                 )}
@@ -199,9 +199,10 @@ export default function InnerServiceSection({ section, sectionId, index = 0 }) {
                       {highlights.map((item, hi) => (
                         <li key={hi} className="flex gap-3">
                           <span className="mt-[7px] w-[6px] h-[6px] rounded-full bg-[#2655C4]" />
-                          <span className="italic text-[14px] md:text-[15px]">
-                            {item?.highlight_text}
-                          </span>
+                          <span
+                            className="italic text-[14px] md:text-[15px] [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:opacity-80"
+                            dangerouslySetInnerHTML={{ __html: item?.highlight_text || "" }}
+                          />
                         </li>
                       ))}
                     </ul>
