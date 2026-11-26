@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import Link from "next/link";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { DEFAULT_LANG, localePath, wpRestUrl, wpToPath } from "../../../lib/api";
+import { visiblePages } from "../../../lib/pageSettings";
 import { Navigation, Pagination } from "swiper/modules";
 
 import "swiper/css";
@@ -62,7 +63,7 @@ export default function IndustriesSection({ data, sectionId, index = 0, initialI
         const HIDDEN_SLUGS = ["vara-huvudomraden", "main-areas"];
 
         const formatted = Array.isArray(json)
-          ? json
+          ? visiblePages(json)
               .filter((item) => !HIDDEN_SLUGS.includes(item.slug))
               .map((item) => ({
               id: item.id,

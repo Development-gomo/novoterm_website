@@ -9,6 +9,7 @@ import { OrganizationSchema, SpeakableSchema, YoastHead } from "../../components
 import { fetchPreviewContentById } from "../../lib/wpPreview";
 import { fetchHeadlessVideos } from "../../lib/headlessVideo";
 import { visiblePosts } from "../../lib/posts";
+import { visiblePages } from "../../lib/pageSettings";
 
 const PAGE_SLUG_ALIASES = {
   sv: {
@@ -267,7 +268,7 @@ export async function getStaticProps({ params, locale, preview, previewData }) {
       );
       if (res.ok) {
         const data = await res.json();
-        const formatted = data.map((post) => ({
+        const formatted = visiblePages(data).map((post) => ({
           slug: post.slug,
           heading: post.acf.heading,
           subtext: post.acf.subtext,
@@ -295,7 +296,7 @@ export async function getStaticProps({ params, locale, preview, previewData }) {
       );
       if (res.ok) {
         const data = await res.json();
-        const formatted = data.map(post => ({
+        const formatted = visiblePages(data).map(post => ({
           slug: post.slug,
           title: post.acf.review_heading || "",
           review_heading: post.acf.review_heading || "",
@@ -352,7 +353,7 @@ export async function getStaticProps({ params, locale, preview, previewData }) {
         const data = await res.json();
         const hiddenSlugs = ["vara-huvudomraden", "main-areas"];
         initialIndustries = Array.isArray(data)
-          ? data
+          ? visiblePages(data)
               .filter((item) => !hiddenSlugs.includes(item.slug))
               .map((item) => ({
                 id: item.id,

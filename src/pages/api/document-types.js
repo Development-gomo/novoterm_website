@@ -1,7 +1,8 @@
 import { DEFAULT_LANG, resolveLang, wpJson } from "../../../lib/api";
+import { visiblePages } from "../../../lib/pageSettings";
 
 function formatDocumentTypes(data = []) {
-  const formatted = (Array.isArray(data) ? data : []).map((post) => ({
+  const formatted = visiblePages(data).map((post) => ({
     slug: post.slug,
     heading: post.acf?.heading || post.title?.rendered || "",
     subtext: post.acf?.subtext || "",

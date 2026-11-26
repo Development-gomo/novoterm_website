@@ -6,6 +6,7 @@ import DocumentTypeSlider from "../../Sliders/Homepage_sliders/DocumentTypeSlide
 import LazyWhenVisible from "../../ui/LazyWhenVisible";
 import DotIndicator from "../../ui/DotIndicator";
 import { wpToPath, DEFAULT_LANG, wpRestUrl } from "../../../lib/api";
+import { visiblePages } from "../../../lib/pageSettings";
 
 export default function DocumentTypeSection({
   section_title,
@@ -34,7 +35,7 @@ export default function DocumentTypeSection({
 
         let data = await res.json();
 
-        let formatted = data.map((post) => ({
+        let formatted = visiblePages(data).map((post) => ({
           slug: post.slug,
           heading: post.acf.heading,
           subtext: post.acf.subtext,

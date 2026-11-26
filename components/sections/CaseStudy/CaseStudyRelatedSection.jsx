@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import DotIndicator from "../../ui/DotIndicator";
 import CaseStudyCardSlider from "../../Sliders/Casestudy_sliders/CaseStudyCardSlider";
 import { DEFAULT_LANG, wpRestUrl } from "../../../lib/api";
+import { visiblePages } from "../../../lib/pageSettings";
 
 const formatLabel = (layout) => {
   if (!layout) return null;
@@ -36,7 +37,7 @@ export default function CaseStudyRelatedSection({
       );
       const data = await res.json();
 
-      const formatted = data
+      const formatted = visiblePages(data)
         .filter(post => post.slug !== currentSlug)
         .map(post => ({
           slug: post.slug,

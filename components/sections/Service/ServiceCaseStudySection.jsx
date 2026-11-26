@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import CaseStudySlider from "../../Sliders/Homepage_sliders/CaseStudySlider";
 import { DEFAULT_LANG, wpRestUrl } from "../../../lib/api";
+import { visiblePages } from "../../../lib/pageSettings";
 
 export default function ServiceCaseStudySection({
   heading,
@@ -34,7 +35,7 @@ export default function ServiceCaseStudySection({
     async function getData() {
       try {
         const res = await fetch(
-          wpRestUrl(`wp/v2/case_study?acf_format=standard&per_page=10&lang=${lang}`)
+          wpRestUrl(`wp/v2/case_study?acf_format=standard&per_page=20&lang=${lang}`)
         );
         if (!res.ok) {
           setSlides([]);
@@ -44,7 +45,7 @@ export default function ServiceCaseStudySection({
         const data = await res.json();
 
         const formatted = Array.isArray(data)
-          ? data.map((post) => ({
+          ? visiblePages(data).slice(0, 10).map((post) => ({
               slug: post.slug,
               review_heading: post.acf?.review_heading,
               button_text: post.acf?.button_text,

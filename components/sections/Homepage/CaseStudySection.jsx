@@ -8,6 +8,7 @@ import CaseStudyCardSlider from "../../Sliders/Casestudy_sliders/CaseStudyCardSl
 import LazyWhenVisible from "../../ui/LazyWhenVisible";
 import DotIndicator from "../../ui/DotIndicator";
 import { DEFAULT_LANG, localePath, wpRestUrl } from "../../../lib/api";
+import { visiblePages } from "../../../lib/pageSettings";
 
 
 export default function CaseStudySection({
@@ -39,7 +40,7 @@ export default function CaseStudySection({
         const data = await res.json();
         if (!Array.isArray(data)) return;
 
-        const formatted = data.map(post => ({
+        const formatted = visiblePages(data).map(post => ({
           slug: post.slug,
           title: post.acf.review_heading,
           review_heading: post.acf.review_heading,

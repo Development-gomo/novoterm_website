@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/router";
 import DocumentTypeSlider from "../../Sliders/Homepage_sliders/DocumentTypeSlider";
 import { DEFAULT_LANG, wpRestUrl } from "../../../lib/api";
+import { visiblePages } from "../../../lib/pageSettings";
 
 // Module-level cache to persist data between renders and page navigations
 const dataCache = {};
@@ -38,7 +39,7 @@ async function fetchDocumentTypesData(lang) {
         return [];
       }
 
-      let formatted = data.map((post) => ({
+      let formatted = visiblePages(data).map((post) => ({
         slug: post.slug,
         heading: post.acf?.heading || post.title?.rendered || "",
         subtext: post.acf?.subtext || "",
