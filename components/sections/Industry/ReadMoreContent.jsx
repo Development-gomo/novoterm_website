@@ -6,7 +6,9 @@ import { DEFAULT_LANG } from "../../../lib/api";
 const COLLAPSED_HEIGHT = 320;
 const SCROLL_DURATION = 2000; // ms
 
-export default function ReadMoreContent({ html, textColor, isDark = false }) {
+// `children` (e.g. a CTA button) render in the same row as the toggle button,
+// spaced apart when both are shown.
+export default function ReadMoreContent({ html, textColor, isDark = false, children }) {
   const router = useRouter();
   const contentRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
@@ -63,15 +65,20 @@ export default function ReadMoreContent({ html, textColor, isDark = false }) {
           />
         )}
       </div>
-      {showButton && (
-        <button
-          suppressHydrationWarning
-          className="btn-primary mb-2 focus:outline-none"
-          onClick={handleToggle}
-          type="button"
-        >
-          {btnText}
-        </button>
+      {(showButton || children) && (
+        <div className="flex flex-wrap items-start gap-4">
+          {showButton && (
+            <button
+              suppressHydrationWarning
+              className="btn-primary mb-2 focus:outline-none"
+              onClick={handleToggle}
+              type="button"
+            >
+              {btnText}
+            </button>
+          )}
+          {children}
+        </div>
       )}
     </>
   );

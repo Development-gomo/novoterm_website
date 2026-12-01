@@ -36,6 +36,11 @@ export default function IndustryIntro({
 
   // Normalize enable_button — ACF can return true, 1, or "1"
   const showButton = !!enable_button && button_text && button_link;
+  const leftButton = showButton && button_position !== "right" ? (
+    <Link href={wpToPath(button_link) || "#"} className="btn-primary">
+      {button_text}
+    </Link>
+  ) : null;
 
   // Theme-based classes
   const isDark = section_theme === "dark";
@@ -125,15 +130,13 @@ const getEmbedUrl = (url) => {
 
 
                 {/* Read More/Read Less logic for main_content */}
-                {main_content && (
-                  <ReadMoreContent html={main_content} textColor={textColor} isDark={isDark} />
-                )}
-
-                {/* BUTTON – LEFT / BELOW STATIC */}
-                {showButton && button_position !== "right" && (
-                  <Link href={wpToPath(button_link) || "#"} className="btn-primary">
-                    {button_text}
-                  </Link>
+                {/* BUTTON – LEFT / BELOW STATIC, in one row with the Read More button */}
+                {main_content ? (
+                  <ReadMoreContent html={main_content} textColor={textColor} isDark={isDark}>
+                    {leftButton}
+                  </ReadMoreContent>
+                ) : (
+                  leftButton
                 )}
               </div>
 
