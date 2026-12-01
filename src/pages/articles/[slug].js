@@ -1,6 +1,6 @@
 ﻿import SectionRenderer from "../../../components/SectionRenderer";
 import { ArticleSchema, SpeakableSchema, YoastHead } from "../../../components/SEO/StructuredData";
-import { buildSiteUrl, fetchWpPostBySlug, fetchWpSlugs, localePath, resolveLang, withLocalePrefix } from "../../../lib/api";
+import { buildSiteUrl, fetchWpPostBySlug, fetchWpSlugs, localePath, resolveLang, withLocalePrefix, fetchQuoteBlocksForSections } from "../../../lib/api";
 import { fetchArticleCategoryPromo, fetchRelatedArticlePosts } from "../../../lib/blogArticleExtras";
 import { formatArticleDate } from "../../../lib/dateFormat";
 import { fetchPreviewPostById } from "../../../lib/wpPreview";
@@ -81,7 +81,8 @@ export async function getStaticProps({ params, locale, preview, previewData }) {
         : section
     );
 
-    return { props: { post, sections, currentSlug, lang, translations: post.translations || null, yoastHead: post.yoast_head || null, isPreview: Boolean(preview) }, revalidate: REVALIDATE_SECONDS };
+    const quoteBlocks = await fetchQuoteBlocksForSections(sections, lang);
+    return { props: { post, sections, currentSlug, lang, translations: post.translations || null, yoastHead: post.yoast_head || null, ...quoteBlocks, isPreview: Boolean(preview) }, revalidate: REVALIDATE_SECONDS };
   }
 
   return {
@@ -122,7 +123,7 @@ export async function getStaticProps({ params, locale, preview, previewData }) {
   };
 }
 
-export default function BlogPost({ post, sections, currentSlug, yoastHead, lang }) {
+export default function BlogPost({ post, sections, currentSlug, yoastHead, lang, initialCustomerQuotes, initialTranslatorQuotes }) {
   const canonicalUrl = buildSiteUrl(withLocalePrefix(localePath("article", currentSlug, lang), lang));
 
   return (
@@ -130,7 +131,7 @@ export default function BlogPost({ post, sections, currentSlug, yoastHead, lang 
       <YoastHead yoastHead={yoastHead} canonicalUrl={canonicalUrl} skipSchema />
       <ArticleSchema post={post} canonicalUrl={canonicalUrl} />
       <SpeakableSchema heading={post?.acf?.heading} summary={post?.acf?.article_summary} />
-      {sections && <SectionRenderer sections={sections} currentSlug={currentSlug} />}
+      {sections && <SectionRenderer sections={sections} currentSlug={currentSlug} initialCustomerQuotes={initialCustomerQuotes} initialTranslatorQuotes={initialTranslatorQuotes} />}
     </>
   );
 }

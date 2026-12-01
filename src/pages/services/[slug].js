@@ -1,7 +1,7 @@
 import SectionRenderer from "../../../components/SectionRenderer";
 import StickyServiceNav from "../../../components/StickyServiceNav";
 import { CustomSchema, ServiceSchema, SpeakableSchema, YoastHead } from "../../../components/SEO/StructuredData";
-import { buildSiteUrl, fetchCaseStudies, fetchIndustries, fetchWpPostBySlug, fetchWpSlugs, localePath, resolveLang, withLocalePrefix } from "../../../lib/api";
+import { buildSiteUrl, fetchCaseStudies, fetchIndustries, fetchWpPostBySlug, fetchWpSlugs, localePath, resolveLang, withLocalePrefix, fetchQuoteBlocksForSections } from "../../../lib/api";
 import { getLayoutOptions } from "../../../lib/pageSettings";
 import { fetchPreviewContentById } from "../../../lib/wpPreview";
 
@@ -68,6 +68,7 @@ export async function getStaticProps({ params, locale, preview, previewData }) {
   );
   const initialCaseStudies = needsCaseStudies ? await fetchCaseStudies(lang) : null;
   const initialIndustries = needsIndustries ? await fetchIndustries(lang) : null;
+  const quoteBlocks = await fetchQuoteBlocksForSections(sections, lang);
 
   return {
     props: {
@@ -77,13 +78,14 @@ export async function getStaticProps({ params, locale, preview, previewData }) {
       yoastHead: service.yoast_head || null,
       initialCaseStudies,
       initialIndustries,
+      ...quoteBlocks,
       layoutOptions: getLayoutOptions(service.acf),
       isPreview: Boolean(preview),
     },
     revalidate: REVALIDATE_SECONDS,
   };
 }
-export default function SingleService({ service, yoastHead, lang, initialCaseStudies, initialIndustries }) {
+export default function SingleService({ service, yoastHead, lang, initialCaseStudies, initialIndustries, initialCustomerQuotes, initialTranslatorQuotes }) {
   const sections = service.acf?.sections || [];
   const title = service.title?.rendered || "";
   const summary = service.acf?.article_summary || "";
@@ -103,6 +105,8 @@ export default function SingleService({ service, yoastHead, lang, initialCaseStu
             lang={lang}
             initialCaseStudies={initialCaseStudies}
             initialIndustries={initialIndustries}
+            initialCustomerQuotes={initialCustomerQuotes}
+            initialTranslatorQuotes={initialTranslatorQuotes}
           />
         </>
       ) : (

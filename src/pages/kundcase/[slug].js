@@ -1,7 +1,7 @@
 import SectionRenderer from "../../../components/SectionRenderer";
 import StickyPageNav from "../../../components/StickyPageNav";
 import { SpeakableSchema, YoastHead } from "../../../components/SEO/StructuredData";
-import { buildSiteUrl, fetchWpPostBySlug, fetchWpSlugs, localePath, resolveLang, withLocalePrefix } from "../../../lib/api";
+import { buildSiteUrl, fetchWpPostBySlug, fetchWpSlugs, localePath, resolveLang, withLocalePrefix, fetchQuoteBlocksForSections } from "../../../lib/api";
 import { fetchPreviewContentById } from "../../../lib/wpPreview";
 
 const REVALIDATE_SECONDS = 60;
@@ -61,13 +61,14 @@ export async function getStaticProps({ params, locale, preview, previewData }) {
       currentSlug: caseStudy.slug || slug,
       translations: caseStudy.translations || null,
       yoastHead: caseStudy.yoast_head || null,
+      ...(await fetchQuoteBlocksForSections(caseStudy.acf?.sections, lang)),
       isPreview: Boolean(preview),
     },
     revalidate: REVALIDATE_SECONDS,
   };
 }
 
-export default function CaseStudyPage({ caseStudy, currentSlug, yoastHead, lang }) {
+export default function CaseStudyPage({ caseStudy, currentSlug, yoastHead, lang, initialCustomerQuotes, initialTranslatorQuotes }) {
   const title = caseStudy?.title?.rendered || "";
   const summary = caseStudy?.acf?.article_summary || "";
   const canonicalUrl = buildSiteUrl(withLocalePrefix(`/kundcase/${currentSlug}`, lang));
@@ -83,6 +84,8 @@ export default function CaseStudyPage({ caseStudy, currentSlug, yoastHead, lang 
             sections={caseStudy.acf.sections}
             currentSlug={currentSlug}
             postAcf={caseStudy.acf}
+            initialCustomerQuotes={initialCustomerQuotes}
+            initialTranslatorQuotes={initialTranslatorQuotes}
           />
         </>
       )}

@@ -1,7 +1,7 @@
 import SectionRenderer from "../../../components/SectionRenderer";
 import StickyIndustryNav from "../../../components/StickyIndustryNav";
 import { SpeakableSchema, YoastHead } from "../../../components/SEO/StructuredData";
-import { buildSiteUrl, fetchWpPostBySlug, fetchWpSlugs, localePath, resolveLang, withLocalePrefix } from "../../../lib/api";
+import { buildSiteUrl, fetchWpPostBySlug, fetchWpSlugs, localePath, resolveLang, withLocalePrefix, fetchQuoteBlocksForSections } from "../../../lib/api";
 import { fetchPreviewContentById } from "../../../lib/wpPreview";
 
 const REVALIDATE_SECONDS = 60;
@@ -56,10 +56,10 @@ export async function getStaticProps({ params, locale, preview, previewData }) {
     return { notFound: true, revalidate: REVALIDATE_SECONDS };
   }
 
-  return { props: { industry, translations: industry.translations || null, yoastHead: industry.yoast_head || null, isPreview: Boolean(preview) }, revalidate: REVALIDATE_SECONDS };
+  return { props: { industry, translations: industry.translations || null, yoastHead: industry.yoast_head || null, ...(await fetchQuoteBlocksForSections(industry.acf?.sections, lang)), isPreview: Boolean(preview) }, revalidate: REVALIDATE_SECONDS };
 }
 
-export default function SingleIndustry({ industry, yoastHead, lang }) {
+export default function SingleIndustry({ industry, yoastHead, lang, initialCustomerQuotes, initialTranslatorQuotes }) {
   const sections = industry.acf?.sections || [];
   const canonicalUrl = buildSiteUrl(withLocalePrefix(`/industry/${industry?.slug || ""}`, lang));
 
@@ -70,7 +70,7 @@ export default function SingleIndustry({ industry, yoastHead, lang }) {
       {sections.length > 0 ? (
         <>
           <StickyIndustryNav sections={sections} />
-          <SectionRenderer sections={sections} pageType="industry" />
+          <SectionRenderer sections={sections} pageType="industry" initialCustomerQuotes={initialCustomerQuotes} initialTranslatorQuotes={initialTranslatorQuotes} />
         </>
       ) : (
         <div className="max-w-5xl mx-auto p-10">
