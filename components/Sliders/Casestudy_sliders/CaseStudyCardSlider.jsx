@@ -8,6 +8,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { useRouter } from "next/router";
 import { DEFAULT_LANG, localePath } from "../../../lib/api";
+import LinkContext from "../../ui/LinkContext";
 
 export default function CaseStudyCardSlider({ slides }) {
   const router = useRouter();
@@ -101,6 +102,11 @@ export default function CaseStudyCardSlider({ slides }) {
 
                 <Link href={localePath("caseStudy", slide.slug, lang)} className="btn-primary text-sm w-fit">
                   {slide.button_text || (lang === 'sv' ? 'Läs mer' : 'Read full case')}
+                  <LinkContext
+                    text={slide.button_text || (lang === 'sv' ? 'Läs mer' : 'Read full case')}
+                    subject={slide.title}
+                    lang={lang}
+                  />
                 </Link>
               </div>
             </div>

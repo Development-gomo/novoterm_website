@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { DEFAULT_LANG, wpToPath } from "../../lib/api";
+import { DEFAULT_LANG, translationPath } from "../../lib/api";
 
 function extractImgSrc(html) {
   if (!html || typeof html !== "string") return "";
@@ -32,11 +32,8 @@ export default function LanguageSwitcher({ languages = [], translations = null }
   const isHomePath = currentPath === "/" || currentPath === `/${currentLocale}`;
 
   // On home pages, always switch to locale root (e.g. / -> /en)
-  if (!isHomePath && translationWpUrl) {
-    const raw = wpToPath(translationWpUrl, otherLocale);
-    const normalized = raw.replace(new RegExp(`^/${otherLocale}(?=/|$)`), "") || "/";
-    const withoutTrailingSlash = normalized.replace(/\/+$/, "") || "/";
-    href = withoutTrailingSlash === "/home" ? "/" : withoutTrailingSlash;
+  if (!isHomePath) {
+    href = translationPath(translationWpUrl, otherLocale) || "/";
   }
 
   return (

@@ -20,6 +20,7 @@ import DeferredGtm from "../../components/DeferredGtm";
 // DeferredCookiebot removed - GTM handles Cookiebot via its integration (implementation=gtm)
 import DelayedSpeedInsights from "../../components/DelayedSpeedInsights";
 import PreviewBanner from "../../components/PreviewBanner";
+import HreflangTags from "../../components/SEO/HreflangTags";
 import DelayedFormPopup from "../../components/ui/DelayedFormPopup";
 import RouteProgressBar from "../../components/ui/RouteProgressBar";
 
@@ -189,6 +190,9 @@ export default function MyApp({
       {/* GTM — consent-gated internally via GTM's Cookiebot integration */}
       <DeferredGtm />
       <RouteProgressBar />
+      {!pageProps.isPreview && !pageProps.noindex && (
+        <HreflangTags translations={pageProps.translations} />
+      )}
 
     <div className={`${montserrat.variable} ${merriweather.variable} ${cabin.variable} relative`}>
       {!hideHeader && headerData && (

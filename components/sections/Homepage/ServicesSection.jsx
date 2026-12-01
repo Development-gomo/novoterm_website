@@ -5,6 +5,7 @@ import DotIndicator from "../../ui/DotIndicator";
 import Image from "next/image";
 import { DEFAULT_LANG } from "../../../lib/api";
 import { pickWpImageUrl } from "../../../lib/wpImage";
+import LinkContext from "../../ui/LinkContext";
 
 const SITE_HEADER_DESKTOP = 80;
 const SITE_HEADER_MOBILE = 64;
@@ -118,6 +119,7 @@ export default function ServicesSection({ section, sectionId }) {
                 {service.cta_text && (
                   <Link href={ctaUrl} className="btn-primary hidden md:inline-flex text-sm">
                     {service.cta_text}
+                    <LinkContext text={service.cta_text} subject={service.heading} lang={lang} />
                   </Link>
                 )}
               </div>

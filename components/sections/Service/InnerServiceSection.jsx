@@ -3,6 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import DotIndicator from "../../ui/DotIndicator";
 import { pickWpImageUrl } from "../../../lib/wpImage";
+import { useRouter } from "next/router";
+import LinkContext from "../../ui/LinkContext";
 
 const SITE_HEADER_DESKTOP = 80;
 const SITE_HEADER_MOBILE = 64;
@@ -20,6 +22,7 @@ export default function InnerServiceSection({ section, sectionId, index = 0 }) {
     service_slide = [],
   } = section || {};
 
+  const router = useRouter();
   const [isMobile, setIsMobile] = useState(false);
   const [isLg, setIsLg] = useState(false);
 
@@ -143,6 +146,7 @@ export default function InnerServiceSection({ section, sectionId, index = 0 }) {
                 {service.cta_text && (
                   <Link href={ctaUrl} className="btn-primary hidden md:inline-flex text-sm">
                     {service.cta_text}
+                    <LinkContext text={service.cta_text} subject={service.heading} lang={router.locale} />
                   </Link>
                 )}
                 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { wpToPath } from "../../../lib/api";
 import { pickWpImageUrl } from "../../../lib/wpImage";
+import LinkContext from "../../ui/LinkContext";
 
 export default function TranslationMethodsSection({ section, sectionId, index = 0 }) {
   const router = useRouter();
@@ -137,6 +138,7 @@ export default function TranslationMethodsSection({ section, sectionId, index = 
                       {item.cta_text && item.cta_link && (
                         <Link href={wpToPath(item.cta_link, lang) || "#"} className="btn-primary inline-block text-sm sm:text-base w-full text-center mt-[24px]">
                           {item.cta_text}
+                          <LinkContext text={item.cta_text} subject={item.card_title} lang={lang} />
                         </Link>
                       )}
                     </div>
