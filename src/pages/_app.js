@@ -12,6 +12,7 @@ import {
   getMegaMenu,
   DEFAULT_LANG,
 } from "../../lib/api";
+import { captureUtmParams } from "../../lib/utm";
 
 import Header from "../../components/Header/Header";
 import Footer from "../../components/Footer/Footer";
@@ -122,6 +123,11 @@ export default function MyApp({
     }
     loadMegaMenu();
   }, [lang, initialMegaMenu]);
+
+  // Remember UTM params from the landing URL so forms on later pages can send them
+  useEffect(() => {
+    captureUtmParams();
+  }, [router.asPath]);
 
   // Keep <html lang> in sync with the active locale
   useEffect(() => {

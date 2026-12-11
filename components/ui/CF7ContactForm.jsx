@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
+import { getUtmValue, isUtmField } from "../../lib/utm";
 import {
   getRecaptchaV2SiteKey,
   isRecaptchaV2Enabled,
@@ -497,6 +498,9 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
       const formData = new FormData(e.target);
       if (eventName && formData.has("event_name")) formData.set("event_name", eventName);
       if (eventName && formData.has("form_type")) formData.set("form_type", eventName);
+      for (const key of Array.from(formData.keys())) {
+        if (isUtmField(key) && !formData.get(key)) formData.set(key, getUtmValue(key));
+      }
 
       const result = await submitCf7Form(formData, resolvedFormId, lang);
 
@@ -541,6 +545,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
     if (field.values?.[0]) return field.values[0];
     if (field.name === "page-title") return typeof document === "undefined" ? "" : document.title;
     if (field.name === "page-url") return typeof window === "undefined" ? "" : window.location.href;
+    if (isUtmField(field.name)) return getUtmValue(field.name);
     return "";
   }
 
