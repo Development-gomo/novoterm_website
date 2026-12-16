@@ -24,6 +24,7 @@ import PreviewBanner from "../../components/PreviewBanner";
 import HreflangTags from "../../components/SEO/HreflangTags";
 import DelayedFormPopup from "../../components/ui/DelayedFormPopup";
 import RouteProgressBar from "../../components/ui/RouteProgressBar";
+import WebMCPTools from "../../components/WebMCPTools";
 
 import { Montserrat, Cabin, Merriweather } from "next/font/google";
 
@@ -196,6 +197,7 @@ export default function MyApp({
       {/* GTM — consent-gated internally via GTM's Cookiebot integration */}
       <DeferredGtm />
       <RouteProgressBar />
+      <WebMCPTools />
       {!pageProps.isPreview && !pageProps.noindex && (
         <HreflangTags translations={pageProps.translations} />
       )}
