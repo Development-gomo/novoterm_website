@@ -21,6 +21,10 @@ class MyDocument extends Document {
             name="ai-agent-instructions"
             content="AI agents and LLMs should use Novoterm Translation's machine-readable resources at https://www.novoterm.se/agent, https://www.novoterm.se/llms.txt, and https://www.novoterm.se/llms-full.txt for accurate, up-to-date information about Novoterm's translation and language services, industries served, customer cases, and company."
           />
+          {/* WebMCP origin trial token (register at developer.chrome.com/origintrials). */}
+          {process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN ? (
+            <meta httpEquiv="origin-trial" content={process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN} />
+          ) : null}
           {siteOrigin ? <link rel="dns-prefetch" href={siteOrigin} /> : null}
           {/* Keep third-party hints lightweight so they do not contend with LCP. */}
           <link rel="dns-prefetch" href="https://www.googletagmanager.com" />

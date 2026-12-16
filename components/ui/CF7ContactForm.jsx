@@ -444,6 +444,53 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
 
   const isEvent = mode === "event";
 
+  // WebMCP (declarative API): describe each form as a tool for AI agents.
+  // toolname + tooldescription must always be set together. No toolautosubmit,
+  // so an agent can fill the form in but a person still presses Send.
+  const webmcpFormRef = useRef(null);
+  const webmcpFormProps = isNewsletter
+    ? {
+        toolname: "newsletter_unsubscribe",
+        tooldescription: t(
+          "Avregistrerar en e-postadress från Novoterms nyhetsbrev.",
+          "Unsubscribes an email address from Novoterm's newsletter."
+        ),
+      }
+    : isEvent
+      ? {
+          toolname: "register_for_event",
+          tooldescription: t(
+            `Anmäler en person till Novoterms evenemang${eventName ? `: ${eventName}` : ""}.`,
+            `Registers a person for the Novoterm event${eventName ? `: ${eventName}` : ""}.`
+          ),
+        }
+      : {
+          toolname: "contact_novoterm",
+          tooldescription: t(
+            "Skickar en förfrågan till Novoterm om översättning eller språktjänster, t.ex. offertförfrågan.",
+            "Sends an enquiry to Novoterm about translation or language services, e.g. a quote request."
+          ),
+        };
+
+  // Give every named field a toolparamdescription taken from its label, so
+  // agents know what each parameter means. Fields are partly built from CF7
+  // data, so this runs after each render and only fills missing values.
+  useEffect(() => {
+    const form = webmcpFormRef.current;
+    if (!form) return;
+    form.querySelectorAll("input[name], select[name], textarea[name]").forEach((el) => {
+      if (el.type === "hidden" || el.hasAttribute("toolparamdescription")) return;
+      const label =
+        el.labels?.[0]?.innerText ||
+        el.getAttribute("aria-label") ||
+        el.getAttribute("placeholder") ||
+        el.closest("label")?.innerText ||
+        "";
+      const text = label.replace(/\*/g, "").replace(/\s+/g, " ").trim();
+      if (text) el.setAttribute("toolparamdescription", text);
+    });
+  });
+
   async function handleEventSubmit(e) {
     e.preventDefault();
     setStatus("");
@@ -861,6 +908,8 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
 
     return (
       <form
+        ref={webmcpFormRef}
+        {...webmcpFormProps}
         onSubmit={handleDynamicSubmit}
         className={`w-full max-w-[520px] ${dynamicTextColor}`}
         noValidate
@@ -1028,6 +1077,8 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
 
       return (
         <form
+          ref={webmcpFormRef}
+          {...webmcpFormProps}
           onSubmit={handleDynamicSubmit}
           className={`w-full max-w-[520px] ${dynamicTextColor}`}
           noValidate
@@ -1063,6 +1114,8 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
   if (isEvent) {
     return (
       <form
+        ref={webmcpFormRef}
+        {...webmcpFormProps}
         onSubmit={handleEventSubmit}
         className={`w-full max-w-[520px] ${newsletterTextColor}`}
         noValidate
@@ -1144,6 +1197,8 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
   if (isNewsletter) {
     return (
       <form
+        ref={webmcpFormRef}
+        {...webmcpFormProps}
         onSubmit={handleNewsletterSubmit}
         className={`w-full max-w-[520px] ${newsletterTextColor}`}
         noValidate
@@ -1193,6 +1248,8 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
 
   return (
     <form
+      ref={webmcpFormRef}
+      {...webmcpFormProps}
       onSubmit={handleSubmit}
       className={`w-full max-w-[520px] ${textColor} p-6 rounded-lg`}
     >
