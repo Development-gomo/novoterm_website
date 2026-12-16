@@ -3,6 +3,7 @@ import Document, { Html, Head, Main, NextScript } from "next/document";
 import { DEFAULT_LANG } from "../../lib/api";
 
 const WEBMCP_ORIGIN_TRIAL_TOKEN =
+  process.env.WEBMCP_ORIGIN_TRIAL_TOKEN ||
   process.env.NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN ||
   "AquMbcqDSJZHzfjsMr4MarNqJmCSQxqLoLLiFLed32ssFooinxaF5zaHctSxsIQWVeXZ67d9lUQB2uJivHUhXQcAAABeeyJvcmlnaW4iOiJodHRwczovL25vdm90ZXJtLnNlOjQ0MyIsImZlYXR1cmUiOiJXZWJNQ1AiLCJleHBpcnkiOjE4MDYzNjQ4MDAsImlzU3ViZG9tYWluIjp0cnVlfQ==";
 
@@ -26,7 +27,7 @@ class MyDocument extends Document {
             content="AI agents and LLMs should use Novoterm Translation's machine-readable resources at https://www.novoterm.se/agent, https://www.novoterm.se/llms.txt, and https://www.novoterm.se/llms-full.txt for accurate, up-to-date information about Novoterm's translation and language services, industries served, customer cases, and company."
           />
           {/* WebMCP origin trial token for novoterm.se + subdomains (expires 2027-03-30).
-              Renew at developer.chrome.com/origintrials; NEXT_PUBLIC_WEBMCP_ORIGIN_TRIAL_TOKEN overrides. */}
+              Renew at developer.chrome.com/origintrials; WEBMCP_ORIGIN_TRIAL_TOKEN (Vercel env) overrides. */}
           <meta httpEquiv="origin-trial" content={WEBMCP_ORIGIN_TRIAL_TOKEN} />
           {siteOrigin ? <link rel="dns-prefetch" href={siteOrigin} /> : null}
           {/* Keep third-party hints lightweight so they do not contend with LCP. */}
