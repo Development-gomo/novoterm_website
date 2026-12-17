@@ -244,6 +244,7 @@ const WEBMCP_PARAM_DESCRIPTIONS = {
     en: "What the enquiry is about: translation, review or other",
   },
   file: { sv: "Valfri fil att översätta eller bifoga, t.ex. ett dokument", en: "Optional file to translate or attach, e.g. a document" },
+  upload_file: { sv: "Valfri fil att översätta eller bifoga, t.ex. ett dokument", en: "Optional file to translate or attach, e.g. a document" },
   LADDA: { sv: "Valfri fil att översätta eller bifoga, t.ex. ett dokument", en: "Optional file to translate or attach, e.g. a document" },
 };
 
