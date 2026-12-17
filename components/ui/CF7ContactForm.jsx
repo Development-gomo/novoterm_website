@@ -239,9 +239,17 @@ const WEBMCP_PARAM_DESCRIPTIONS = {
     sv: "Beskrivning av behovet, t.ex. språk, omfattning och önskad leveranstid",
     en: "Description of the need, e.g. languages, volume and desired delivery date",
   },
+  area_of_interest: {
+    sv: "Vilket område förfrågan gäller, t.ex. typ av översättning eller tjänst",
+    en: "What the enquiry is about: translation, review or other",
+  },
   file: { sv: "Valfri fil att översätta eller bifoga, t.ex. ett dokument", en: "Optional file to translate or attach, e.g. a document" },
   LADDA: { sv: "Valfri fil att översätta eller bifoga, t.ex. ett dokument", en: "Optional file to translate or attach, e.g. a document" },
 };
+
+function getAccessibleName(field) {
+  return String(getFieldLabel(field)).replace(/\*/g, "").replace(/\s+/g, " ").trim() || undefined;
+}
 
 function getParamDescription(name, lang, field) {
   const entry = WEBMCP_PARAM_DESCRIPTIONS[name];
@@ -480,6 +488,44 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
   // so an agent can fill the form in but a person still presses Send.
   const webmcpFormRef = useRef(null);
   const paramDesc = (name, field) => getParamDescription(name, lang, field);
+
+  // Google reCAPTCHA injects its own <textarea name="g-recaptcha-response">
+  // after the form has registered as a WebMCP tool, so it has no description.
+  // When it appears, describe it and re-register the tool (removing and
+  // re-adding toolname unregisters and registers it again) so Chrome
+  // rebuilds the schema with the description included.
+  useEffect(() => {
+    const form = webmcpFormRef.current;
+    if (!form || typeof MutationObserver === "undefined") return undefined;
+
+    const describeInjectedFields = () => {
+      const missing = [...form.querySelectorAll("textarea[name], input[name], select[name]")].filter(
+        (el) => el.type !== "hidden" && !el.hasAttribute("toolparamdescription")
+      );
+      if (!missing.length) return;
+      missing.forEach((el) => {
+        el.setAttribute(
+          "toolparamdescription",
+          el.name === "g-recaptcha-response"
+            ? t(
+                "Fylls i automatiskt av reCAPTCHA när en person klarar kontrollen; lämna tomt.",
+                "Filled in automatically by reCAPTCHA when a person completes the check; leave empty."
+              )
+            : el.getAttribute("aria-label") || el.name
+        );
+      });
+      const toolname = form.getAttribute("toolname");
+      if (toolname) {
+        form.removeAttribute("toolname");
+        requestAnimationFrame(() => form.setAttribute("toolname", toolname));
+      }
+    };
+
+    describeInjectedFields();
+    const observer = new MutationObserver(describeInjectedFields);
+    observer.observe(form, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [lang, cf7Form]); // eslint-disable-line react-hooks/exhaustive-deps
   const webmcpFormProps = isNewsletter
     ? {
         toolname: "newsletter_unsubscribe",
@@ -721,6 +767,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <select
             name={field.name}
             toolparamdescription={paramDesc(field.name, field)}
+            aria-label={getAccessibleName(field)}
             required={required}
             className={`${dynamicInputClass} ${errorClass} pr-10 appearance-none`}
             defaultValue={defaultValue}
@@ -1015,6 +1062,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
               <select
                 name={areaField.name}
                 toolparamdescription={paramDesc(areaField.name, areaField)}
+                aria-label={getAccessibleName(areaField)}
                 required={isRequiredField(areaField)}
                 className={`w-full h-[48px] px-4 pr-10 rounded-[3px] border ${errors.area ? "border-red-500" : dynamicBorderColor} bg-transparent ${dynamicTextColor} text-[14px] outline-none appearance-none`}
                 defaultValue=""
@@ -1391,6 +1439,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
             <select
               name="area"
               toolparamdescription={paramDesc("area")}
+              aria-label={t("Önskad språktjänst", "Area of interest")}
               required
               className={`w-full h-[48px] px-4 pr-10 rounded-[3px] border ${borderColor} ${textColor} text-[14px] outline-none appearance-none`}
             >
