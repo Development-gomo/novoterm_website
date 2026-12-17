@@ -491,20 +491,20 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
   const paramDesc = (name, field) => getParamDescription(name, lang, field);
 
   // Google reCAPTCHA injects its own <textarea name="g-recaptcha-response">
-  // after the form has registered as a WebMCP tool, so it has no description.
-  // When it appears, describe it and re-register the tool (removing and
-  // re-adding toolname unregisters and registers it again) so Chrome
-  // rebuilds the schema with the description included.
+  // after render. Chrome builds the WebMCP schema when toolname/tooldescription
+  // first appear, so the form only becomes a tool once every field (including
+  // reCAPTCHA's) has a description. Never remove toolname once set: a form with
+  // tooldescription but no toolname fails Lighthouse's schema check.
+  const [webmcpReady, setWebmcpReady] = useState(false);
+
   useEffect(() => {
     const form = webmcpFormRef.current;
-    if (!form || typeof MutationObserver === "undefined") return undefined;
+    if (!form) return undefined;
 
     const describeInjectedFields = () => {
-      const missing = [...form.querySelectorAll("textarea[name], input[name], select[name]")].filter(
-        (el) => el.type !== "hidden" && !el.hasAttribute("toolparamdescription")
-      );
-      if (!missing.length) return;
-      missing.forEach((el) => {
+      form.querySelectorAll("textarea[name], input[name], select[name]").forEach((el) => {
+        if (el.type === "hidden" || el.hasAttribute("toolparamdescription")) return;
+        if (el.type === "radio" && form.querySelector(`input[type="radio"][name="${el.name}"][toolparamdescription]`)) return;
         el.setAttribute(
           "toolparamdescription",
           el.name === "g-recaptcha-response"
@@ -515,18 +515,37 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
             : el.getAttribute("aria-label") || el.name
         );
       });
-      const toolname = form.getAttribute("toolname");
-      if (toolname) {
-        form.removeAttribute("toolname");
-        requestAnimationFrame(() => form.setAttribute("toolname", toolname));
-      }
     };
 
-    describeInjectedFields();
-    const observer = new MutationObserver(describeInjectedFields);
-    observer.observe(form, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    const hasRecaptcha = () => Boolean(form.querySelector('textarea[name="g-recaptcha-response"]'));
+    const waitsForRecaptcha = isRecaptchaV2Enabled();
+    let observer;
+    let timer;
+    const finish = () => {
+      describeInjectedFields();
+      setWebmcpReady(true);
+      if (observer) observer.disconnect();
+      clearTimeout(timer);
+    };
+
+    if (!waitsForRecaptcha || hasRecaptcha()) {
+      finish();
+      return undefined;
+    }
+    if (typeof MutationObserver !== "undefined") {
+      observer = new MutationObserver(() => {
+        if (hasRecaptcha()) finish();
+      });
+      observer.observe(form, { childList: true, subtree: true });
+    }
+    // Register anyway if reCAPTCHA never loads (blocked, offline, etc.).
+    timer = setTimeout(finish, 4000);
+    return () => {
+      if (observer) observer.disconnect();
+      clearTimeout(timer);
+    };
   }, [lang, cf7Form]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const webmcpFormProps = isNewsletter
     ? {
         toolname: "newsletter_unsubscribe",
@@ -714,7 +733,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
                   <input
                     type={isCheckbox ? "checkbox" : "radio"}
                     name={field.name}
-                    toolparamdescription={paramDesc(field.name, field)}
+                    toolparamdescription={isCheckbox || index === 0 ? paramDesc(field.name, field) : undefined}
                     value={value}
                     defaultChecked={!isCheckbox && index === 0}
                     required={required}
@@ -976,7 +995,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
     return (
       <form
         ref={webmcpFormRef}
-        {...webmcpFormProps}
+        {...(webmcpReady ? webmcpFormProps : {})}
         onSubmit={handleDynamicSubmit}
         className={`w-full max-w-[520px] ${dynamicTextColor}`}
         noValidate
@@ -1011,7 +1030,6 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
             <input
               type="radio"
               name={userTypeField.name}
-              toolparamdescription={paramDesc(userTypeField.name, userTypeField)}
               value={privateValue}
               checked={type === "private"}
               onChange={() => setType("private")}
@@ -1151,7 +1169,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
       return (
         <form
           ref={webmcpFormRef}
-          {...webmcpFormProps}
+          {...(webmcpReady ? webmcpFormProps : {})}
           onSubmit={handleDynamicSubmit}
           className={`w-full max-w-[520px] ${dynamicTextColor}`}
           noValidate
@@ -1188,7 +1206,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
     return (
       <form
         ref={webmcpFormRef}
-        {...webmcpFormProps}
+        {...(webmcpReady ? webmcpFormProps : {})}
         onSubmit={handleEventSubmit}
         className={`w-full max-w-[520px] ${newsletterTextColor}`}
         noValidate
@@ -1276,7 +1294,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
     return (
       <form
         ref={webmcpFormRef}
-        {...webmcpFormProps}
+        {...(webmcpReady ? webmcpFormProps : {})}
         onSubmit={handleNewsletterSubmit}
         className={`w-full max-w-[520px] ${newsletterTextColor}`}
         noValidate
@@ -1328,7 +1346,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
   return (
     <form
       ref={webmcpFormRef}
-      {...webmcpFormProps}
+      {...(webmcpReady ? webmcpFormProps : {})}
       onSubmit={handleSubmit}
       className={`w-full max-w-[520px] ${textColor} p-6 rounded-lg`}
     >

@@ -195,6 +195,9 @@ export default function TeamSection({ section, sectionId, index = 0 }) {
 
                       {/* PLUS BUTTON */}
                <button
+  type="button"
+  aria-expanded={isOpen}
+  aria-label={`${isOpen ? (lang === "sv" ? "Dölj info om" : "Hide details for") : (lang === "sv" ? "Visa info om" : "Show details for")} ${m.name}`}
   onClick={() => setActiveId(isOpen ? null : m.id)}
   className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#2655C4] flex items-center justify-center transition-transform duration-300"
 >
