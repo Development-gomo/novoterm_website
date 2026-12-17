@@ -491,19 +491,19 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
   const paramDesc = (name, field) => getParamDescription(name, lang, field);
 
   // Google reCAPTCHA injects its own <textarea name="g-recaptcha-response">
-  // after the form has registered as a WebMCP tool, so it has no description.
-  // When it appears, describe it and re-register the tool (removing and
-  // re-adding toolname unregisters and registers it again) so Chrome
-  // rebuilds the schema with the description included.
+  // without a description. MutationObserver callbacks run before Chrome
+  // rebuilds the tool schema, so describing the field here is enough. Never
+  // remove toolname to force a rebuild: Chrome reports that as an error.
+  // Radio buttons are skipped: Chrome reads a radio group's description only
+  // from a surrounding <fieldset toolparamdescription>.
   useEffect(() => {
     const form = webmcpFormRef.current;
     if (!form || typeof MutationObserver === "undefined") return undefined;
 
     const describeInjectedFields = () => {
       const missing = [...form.querySelectorAll("textarea[name], input[name], select[name]")].filter(
-        (el) => el.type !== "hidden" && !el.hasAttribute("toolparamdescription")
+        (el) => !["hidden", "radio"].includes(el.type) && !el.hasAttribute("toolparamdescription")
       );
-      if (!missing.length) return;
       missing.forEach((el) => {
         el.setAttribute(
           "toolparamdescription",
@@ -515,11 +515,6 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
             : el.getAttribute("aria-label") || el.name
         );
       });
-      const toolname = form.getAttribute("toolname");
-      if (toolname) {
-        form.removeAttribute("toolname");
-        requestAnimationFrame(() => form.setAttribute("toolname", toolname));
-      }
     };
 
     describeInjectedFields();
@@ -699,7 +694,12 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
     if (field.basetype === "radio" || field.basetype === "checkbox") {
       const isCheckbox = field.basetype === "checkbox";
       return (
-        <div key={field.name} className="mb-8">
+        <fieldset
+          key={field.name}
+          className="mb-8 min-w-0"
+          aria-label={paramDesc(field.name, field)}
+          toolparamdescription={paramDesc(field.name, field)}
+        >
           <div className={dynamicGroupClass}>
             {(field.values || []).map((value, index) => {
               const choiceLabel = field.labels?.[index] || value;
@@ -714,7 +714,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
                   <input
                     type={isCheckbox ? "checkbox" : "radio"}
                     name={field.name}
-                    toolparamdescription={paramDesc(field.name, field)}
+                    toolparamdescription={isCheckbox ? paramDesc(field.name, field) : undefined}
                     value={value}
                     defaultChecked={!isCheckbox && index === 0}
                     required={required}
@@ -732,7 +732,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
               );
             })}
           </div>
-        </div>
+        </fieldset>
       );
     }
 
@@ -1338,11 +1338,17 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
         {t("Företagskund eller privatperson? Välj nedan:", "Business client or private individual? Select below:")}
       </p>
 
-      <div className="flex gap-4 mb-8">
+      <fieldset
+        className="flex gap-4 mb-8 min-w-0"
+        aria-label={paramDesc("user_type")}
+        toolparamdescription={paramDesc("user_type")}
+      >
         {/* COMPANY */}
         <label className={`flex items-center gap-3 px-[24px] py-[16px] border ${borderColor} rounded-[3px] w-full cursor-pointer `}>
           <input
             type="radio"
+            name="user_type"
+            value="FÖRETAG"
             checked={type === "company"}
             onChange={() => setType("company")}
             className="hidden"
@@ -1362,6 +1368,8 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
         >
           <input
             type="radio"
+            name="user_type"
+            value="PRIVATPERSON"
             checked={type === "private"}
             onChange={() => setType("private")}
             className="hidden"
@@ -1373,7 +1381,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
             {t("PRIVATPERSON", "PRIVATE INDIVIDUAL")}
           </span>
         </label>
-      </div>
+      </fieldset>
 
       {/* ================= SECTION TITLE ================= */}
       {type === "company" && (
