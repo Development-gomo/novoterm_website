@@ -27,7 +27,9 @@ export default function ServiceSlider({ slides = [], isDark = false }) {
       {/* NAV BUTTONS */}
       <div className="flex gap-3 justify-end mb-[40px]">
         <button
+          type="button"
           ref={prevRef}
+          aria-label={lang === "en" ? "Previous slides" : "Föregående bilder"}
           className="w-[48px] h-[48px] rounded-full bg-[#BBC8E1] flex items-center justify-center hover:bg-[#2655C4] group transition"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="23" height="15" viewBox="0 0 23 15" fill="none">
@@ -35,7 +37,9 @@ export default function ServiceSlider({ slides = [], isDark = false }) {
           </svg>
         </button>
         <button
+          type="button"
           ref={nextRef}
+          aria-label={lang === "en" ? "Next slides" : "Nästa bilder"}
           className="w-[48px] h-[48px] rounded-full bg-[#2655C4] flex items-center justify-center hover:bg-[#1B3A6F] transition"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="23" height="15" viewBox="0 0 23 15" fill="none">
