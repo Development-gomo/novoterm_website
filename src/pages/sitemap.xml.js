@@ -22,29 +22,49 @@ const PAGE_PATH_ALIASES = {
   sv: { videos: "videor" },
 };
 
+// The agent layer (a separate app behind rewrites). Its lastmod is the date
+// that app last verified its content, read from /agent/v1/index.json.
 const STATIC_SITEMAP_URLS = [
-  {
-    path: "/agent",
-    lastmod: "2026-07-31",
-    changefreq: "weekly",
-    priority: "0.9",
-  },
-  {
-    path: "/llms.txt",
-    changefreq: "weekly",
-    priority: "0.8",
-  },
-  {
-    path: "/llms-full.txt",
-    changefreq: "weekly",
-    priority: "0.8",
-  },
-  {
-    path: "/ai.txt",
-    changefreq: "weekly",
-    priority: "0.8",
-  },
+  { path: "/agent", changefreq: "monthly", priority: "0.5" },
+  { path: "/llms.txt", changefreq: "monthly", priority: "0.4" },
+  { path: "/llms-full.txt", changefreq: "monthly", priority: "0.4" },
+  { path: "/ai.txt", changefreq: "monthly", priority: "0.4" },
 ];
+
+// Utility pages that are not content: newsletter unsubscribe and thank-you
+// pages (by slug, in either language).
+const EXCLUDED_PAGE_SLUG = /(^|-)(unsubscribe|thank-?you|thankyou|tack)(-|$)/;
+
+// Priority by page importance: home, then contact and services (what people
+// buy), then the main hub pages and industries, then cases, articles and
+// videos, then legal and form pages.
+const KEY_PAGES = new Set(["om-oss", "about-us", "sprak", "languages", "kundcase", "client-cases", "fragor-svar", "faq", "produktions-byraer-kommunikations-byraer"]);
+const CONTACT_PAGES = new Set(["kontakta-oss", "contact-us", "contact"]);
+const LISTING_PAGES = new Set(["artiklar", "articles", "videos", "videor"]);
+const MINOR_PAGES = new Set(["integritetspolicy", "privacy-policy", "event-registration"]);
+
+function pagePriority(endpoint, slug) {
+  if (endpoint === "pages") {
+    if (slug === "home") return "1.0";
+    if (CONTACT_PAGES.has(slug)) return "0.9";
+    if (KEY_PAGES.has(slug)) return "0.8";
+    if (LISTING_PAGES.has(slug)) return "0.6";
+    if (MINOR_PAGES.has(slug)) return "0.3";
+    return "0.6";
+  }
+  return { service: "0.9", industry: "0.8", case_study: "0.7", posts: "0.6" }[endpoint] || "0.5";
+}
+
+async function fetchAgentLastmod() {
+  try {
+    const res = await fetch(`${SITE_URL}/agent/v1/index.json`, { headers: { Accept: "application/json" } });
+    if (!res.ok) return null;
+    const modified = (await res.json())?.modified;
+    return modified ? toW3CDate(modified) : null;
+  } catch {
+    return null;
+  }
+}
 
 // SiteGround's anti-bot can drop or challenge requests (e.g. bot-like
 // User-Agents get the socket closed), so log every failure instead of
@@ -82,10 +102,12 @@ async function fetchAllPosts(endpoint, lang) {
 }
 
 
+// A real modification date, or null (the <lastmod> line is then left out —
+// a made-up "now" would tell crawlers every page changed on every request).
 function toW3CDate(dateStr) {
-  if (!dateStr) return new Date().toISOString();
+  if (!dateStr) return null;
   const d = new Date(dateStr);
-  return isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
+  return isNaN(d.getTime()) ? null : d.toISOString();
 }
 
 function escapeXml(str) {
@@ -113,11 +135,12 @@ ${locationTag}${durationTag}${publicationDateTag}
 
 export async function getServerSideProps({ res }) {
   const urls = [];
+  const agentLastmod = await fetchAgentLastmod();
 
   urls.push(
     ...STATIC_SITEMAP_URLS.map((url) => ({
       loc: `${SITE_URL}${url.path}`,
-      lastmod: url.lastmod,
+      lastmod: agentLastmod,
       changefreq: url.changefreq,
       priority: url.priority,
     }))
@@ -144,6 +167,7 @@ export async function getServerSideProps({ res }) {
         const slug = post.slug;
         // Skip pages marked as noindex in Yoast SEO (WP admin → Yoast → Advanced tab)
         if (post.yoast_head_json?.robots?.index === "noindex") continue;
+        if (endpoint === "pages" && EXCLUDED_PAGE_SLUG.test(slug)) continue;
         const lastmod = toW3CDate(post.modified);
 
         // Pages: "home" slug → root, others → /slug
@@ -158,7 +182,7 @@ export async function getServerSideProps({ res }) {
 
         // Determine priority & changefreq
         const isHome = endpoint === "pages" && slug === "home";
-        const priority = isHome ? "1" : "0.8";
+        const priority = pagePriority(endpoint, slug);
         const changefreq = isHome ? "weekly" : "monthly";
 
         urls.push({ loc, lastmod, changefreq, priority });
@@ -166,15 +190,8 @@ export async function getServerSideProps({ res }) {
       }
     }
 
-    // Also add the language root for non-default langs (e.g. /sv, /en)
-    if (lang !== DEFAULT_LANG) {
-      urls.push({
-        loc: `${SITE_URL}/${lang}`,
-        lastmod: new Date().toISOString(),
-        changefreq: "weekly",
-        priority: "1",
-      });
-    }
+    // The language root (e.g. /en) is the "home" page above, with its real
+    // modification date; it is not added a second time.
   }
 
   const videosByLang = await Promise.all(
@@ -199,15 +216,19 @@ export async function getServerSideProps({ res }) {
         loc: `${SITE_URL}${getWatchPath(video.slug, lang)}`,
         lastmod: toW3CDate(video.modified),
         changefreq: "monthly",
-        priority: "0.8",
+        priority: "0.5",
         video,
       });
     }
   }
 
+  // One entry per URL (the first one wins).
+  const seen = new Set();
+  const unique = urls.filter((u) => (seen.has(u.loc) ? false : (seen.add(u.loc), true)));
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-${urls
+${unique
   .map(
     (u) => `  <url>
     <loc>${escapeXml(u.loc)}</loc>

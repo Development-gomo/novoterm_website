@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { wpToPath, DEFAULT_LANG } from "../../lib/api";
 import { useRouter } from "next/router";
+import { socialIconAlt, BRAND_LOGO_ALT } from "../../lib/imageAlt";
 
 
 export default function Footer({ data }) {
@@ -41,7 +42,7 @@ export default function Footer({ data }) {
 
               <div className="flex items-center gap-3">
                 {cta?.social_links?.map((item, i) => (
-                 <a key={i} href={item.url} target="_blank">
+                 <a key={i} href={item.url} target="_blank" rel="noopener noreferrer">
                     <div className="
                         w-[32px] h-[32px] rounded-[2px] bg-white 
                         flex items-center justify-center
@@ -50,7 +51,7 @@ export default function Footer({ data }) {
                     >
                         <Image
                         src={item.icon}
-                        alt="social icon"
+                        alt={socialIconAlt(item.url, lang)}
                         width={18}
                         height={18}
                         className="object-contain"
@@ -147,7 +148,7 @@ export default function Footer({ data }) {
           <div className="mt-20 w-full">
             <Image
               src={branding.footer_logo_large}
-              alt="Footer Logo"
+              alt={BRAND_LOGO_ALT}
               width={1440}
               height={208}
               sizes="100vw"

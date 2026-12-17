@@ -150,7 +150,7 @@ export default function MegaMenu({ menuData, logo, mobileMode = false }) {
             {/* Drawer Header */}
             <div className="flex items-center justify-between px-6 py-5 border-b border-white/10 flex-shrink-0">
               {logo ? (
-                <Image src={logo} alt="Logo" width={120} height={28} className="h-7 w-auto" />
+                <Image src={logo} alt="Novoterm Translation" width={120} height={28} className="h-7 w-auto" />
               ) : (
                 <span className="text-xl font-semibold">Menu</span>
               )}

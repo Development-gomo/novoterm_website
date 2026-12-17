@@ -144,6 +144,8 @@ export default function FaqSection({ section, sectionId, index = 0 }) {
                     <button
                       type="button"
                       onClick={() => setOpenIndex(isOpen ? null : i)}
+                      aria-expanded={isOpen}
+                      aria-controls={`${sectionId || "faq"}-answer-${i}`}
                       className="w-full flex items-start justify-between text-left bg-[#C4D0E6] px-4 sm:px-6 py-3"
                     >
                       <span
@@ -183,8 +185,12 @@ export default function FaqSection({ section, sectionId, index = 0 }) {
                       </span>
                     </button>
 
-                    {isOpen && (
+                    {/* Always in the server-rendered HTML (hidden while collapsed), so the
+                        visible page text matches the FAQPage JSON-LD. */}
+                    {(
                       <div
+                        id={`${sectionId || "faq"}-answer-${i}`}
+                        hidden={!isOpen}
                         className="
                           px-6 sm:px-6 py-6
                           text-[14px]

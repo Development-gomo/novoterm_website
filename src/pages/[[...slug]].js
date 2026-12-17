@@ -397,6 +397,21 @@ export async function getStaticProps({ params, locale, preview, previewData }) {
   };
 }
 
+// Homepage Open Graph: og:type "website" and, as og:image, the hero section's
+// own image (with its WordPress size and alt text), so the share image follows
+// the hero when it is changed in WordPress.
+function homeOg(sections) {
+  const hero = sections.find((s) => s?.acf_fc_layout === "hero_section");
+  const img = hero?.background_image;
+  const url = typeof img === "object" ? img?.url : typeof img === "string" ? img : "";
+  return {
+    type: "website",
+    image: url
+      ? { url, width: img?.width, height: img?.height, type: img?.mime_type, alt: img?.alt || "Novoterm Translation" }
+      : null,
+  };
+}
+
 export default function Page({ page, lang, yoastHead, initialArticles, initialDocumentTypes, initialCaseStudies, initialIndustries, initialClientLogos, initialCustomerQuotes, initialTranslatorQuotes, initialHeadlessVideos, initialLanguages }) {
   const title = page?.title?.rendered || "";
   const summary = page?.acf?.article_summary || "";
@@ -410,7 +425,7 @@ export default function Page({ page, lang, yoastHead, initialArticles, initialDo
   return (
     <main className="w-full">
       <LcpHeroPreload sections={sections} />
-      <YoastHead yoastHead={yoastHead} canonicalUrl={canonicalUrl} />
+      <YoastHead yoastHead={yoastHead} canonicalUrl={canonicalUrl} og={page?.slug === "home" ? homeOg(sections) : null} />
       {page?.slug === "home" && <OrganizationSchema />}
       <SpeakableSchema heading={page?.acf?.heading} summary={page?.acf?.article_summary} />
 
