@@ -220,6 +220,46 @@ function getFieldLabel(field) {
   return field?.labels?.[0] || field?.raw_values?.[0] || field?.name || "";
 }
 
+// WebMCP parameter descriptions, keyed by CF7 field name. They must be in the
+// markup when the form first renders: Chrome builds the tool schema then.
+const WEBMCP_PARAM_DESCRIPTIONS = {
+  user_type: {
+    sv: "Om förfrågan kommer från ett företag (FÖRETAG) eller en privatperson (PRIVATPERSON)",
+    en: "Whether the enquiry is from a business or a private individual",
+  },
+  company_name: { sv: "Företagets namn", en: "Company name" },
+  full_name: { sv: "Fullständigt namn på kontaktpersonen", en: "Full name of the contact person" },
+  phone: { sv: "Telefonnummer till kontaktpersonen", en: "Contact person's phone number" },
+  email: { sv: "E-postadress som svaret ska skickas till", en: "Email address to reply to" },
+  area: {
+    sv: "Vilket område förfrågan gäller, t.ex. typ av översättning eller tjänst",
+    en: "What the enquiry is about, e.g. type of translation or service",
+  },
+  message: {
+    sv: "Beskrivning av behovet, t.ex. språk, omfattning och önskad leveranstid",
+    en: "Description of the need, e.g. languages, volume and desired delivery date",
+  },
+  area_of_interest: {
+    sv: "Vilket område förfrågan gäller, t.ex. typ av översättning eller tjänst",
+    en: "What the enquiry is about: translation, review or other",
+  },
+  file: { sv: "Valfri fil att översätta eller bifoga, t.ex. ett dokument", en: "Optional file to translate or attach, e.g. a document" },
+  upload_file: { sv: "Valfri fil att översätta eller bifoga, t.ex. ett dokument", en: "Optional file to translate or attach, e.g. a document" },
+  LADDA: { sv: "Valfri fil att översätta eller bifoga, t.ex. ett dokument", en: "Optional file to translate or attach, e.g. a document" },
+};
+
+function getAccessibleName(field) {
+  return String(getFieldLabel(field)).replace(/\*/g, "").replace(/\s+/g, " ").trim() || undefined;
+}
+
+function getParamDescription(name, lang, field) {
+  const entry = WEBMCP_PARAM_DESCRIPTIONS[name];
+  if (entry) return lang === "en" ? entry.en : entry.sv;
+  if (!field) return undefined;
+  const label = String(getFieldLabel(field)).replace(/\*/g, "").replace(/\s+/g, " ").trim();
+  return label || undefined;
+}
+
 function getFieldPlaceholder(field) {
   return field?.options?.includes("placeholder") ? getFieldLabel(field) : "";
 }
@@ -448,6 +488,45 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
   // toolname + tooldescription must always be set together. No toolautosubmit,
   // so an agent can fill the form in but a person still presses Send.
   const webmcpFormRef = useRef(null);
+  const paramDesc = (name, field) => getParamDescription(name, lang, field);
+
+  // Google reCAPTCHA injects its own <textarea name="g-recaptcha-response">
+  // after the form has registered as a WebMCP tool, so it has no description.
+  // When it appears, describe it and re-register the tool (removing and
+  // re-adding toolname unregisters and registers it again) so Chrome
+  // rebuilds the schema with the description included.
+  useEffect(() => {
+    const form = webmcpFormRef.current;
+    if (!form || typeof MutationObserver === "undefined") return undefined;
+
+    const describeInjectedFields = () => {
+      const missing = [...form.querySelectorAll("textarea[name], input[name], select[name]")].filter(
+        (el) => el.type !== "hidden" && !el.hasAttribute("toolparamdescription")
+      );
+      if (!missing.length) return;
+      missing.forEach((el) => {
+        el.setAttribute(
+          "toolparamdescription",
+          el.name === "g-recaptcha-response"
+            ? t(
+                "Fylls i automatiskt av reCAPTCHA när en person klarar kontrollen; lämna tomt.",
+                "Filled in automatically by reCAPTCHA when a person completes the check; leave empty."
+              )
+            : el.getAttribute("aria-label") || el.name
+        );
+      });
+      const toolname = form.getAttribute("toolname");
+      if (toolname) {
+        form.removeAttribute("toolname");
+        requestAnimationFrame(() => form.setAttribute("toolname", toolname));
+      }
+    };
+
+    describeInjectedFields();
+    const observer = new MutationObserver(describeInjectedFields);
+    observer.observe(form, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [lang, cf7Form]); // eslint-disable-line react-hooks/exhaustive-deps
   const webmcpFormProps = isNewsletter
     ? {
         toolname: "newsletter_unsubscribe",
@@ -471,25 +550,6 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
             "Sends an enquiry to Novoterm about translation or language services, e.g. a quote request."
           ),
         };
-
-  // Give every named field a toolparamdescription taken from its label, so
-  // agents know what each parameter means. Fields are partly built from CF7
-  // data, so this runs after each render and only fills missing values.
-  useEffect(() => {
-    const form = webmcpFormRef.current;
-    if (!form) return;
-    form.querySelectorAll("input[name], select[name], textarea[name]").forEach((el) => {
-      if (el.type === "hidden" || el.hasAttribute("toolparamdescription")) return;
-      const label =
-        el.labels?.[0]?.innerText ||
-        el.getAttribute("aria-label") ||
-        el.getAttribute("placeholder") ||
-        el.closest("label")?.innerText ||
-        "";
-      const text = label.replace(/\*/g, "").replace(/\s+/g, " ").trim();
-      if (text) el.setAttribute("toolparamdescription", text);
-    });
-  });
 
   async function handleEventSubmit(e) {
     e.preventDefault();
@@ -654,6 +714,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
                   <input
                     type={isCheckbox ? "checkbox" : "radio"}
                     name={field.name}
+                    toolparamdescription={paramDesc(field.name, field)}
                     value={value}
                     defaultChecked={!isCheckbox && index === 0}
                     required={required}
@@ -684,6 +745,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <input
             type="checkbox"
             name={field.name}
+            toolparamdescription={paramDesc(field.name, field)}
             value={field.values?.[0] || "1"}
             required={required}
             className="peer sr-only"
@@ -705,6 +767,8 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
         <div key={field.name} className="relative w-full">
           <select
             name={field.name}
+            toolparamdescription={paramDesc(field.name, field)}
+            aria-label={getAccessibleName(field)}
             required={required}
             className={`${dynamicInputClass} ${errorClass} pr-10 appearance-none`}
             defaultValue={defaultValue}
@@ -745,6 +809,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
         <textarea
           key={field.name}
           name={field.name}
+          toolparamdescription={paramDesc(field.name, field)}
           placeholder={placeholder || label}
           required={required}
           className={`w-full min-h-[105px] px-4 py-3 rounded-[3px] border ${errorClass} bg-transparent ${dynamicTextColor} text-[14px] outline-none resize-none ${dynamicPlaceholderColor}`}
@@ -762,6 +827,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <input
             type="file"
             name={field.name}
+            toolparamdescription={paramDesc(field.name, field)}
             required={required}
             className="hidden"
             onChange={(e) => {
@@ -800,6 +866,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
         key={field.name}
         type={inputType}
         name={field.name}
+        toolparamdescription={paramDesc(field.name, field)}
         placeholder={placeholder || label}
         required={required}
         className={`${dynamicInputClass} ${errorClass}`}
@@ -923,6 +990,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
             <input
               type="radio"
               name={userTypeField.name}
+              toolparamdescription={paramDesc(userTypeField.name, userTypeField)}
               value={companyValue}
               checked={type === "company"}
               onChange={() => setType("company")}
@@ -943,6 +1011,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
             <input
               type="radio"
               name={userTypeField.name}
+              toolparamdescription={paramDesc(userTypeField.name, userTypeField)}
               value={privateValue}
               checked={type === "private"}
               onChange={() => setType("private")}
@@ -993,6 +1062,8 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
             <div className="relative w-full">
               <select
                 name={areaField.name}
+                toolparamdescription={paramDesc(areaField.name, areaField)}
+                aria-label={getAccessibleName(areaField)}
                 required={isRequiredField(areaField)}
                 className={`w-full h-[48px] px-4 pr-10 rounded-[3px] border ${errors.area ? "border-red-500" : dynamicBorderColor} bg-transparent ${dynamicTextColor} text-[14px] outline-none appearance-none`}
                 defaultValue=""
@@ -1015,6 +1086,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           {messageField && (
             <textarea
               name={messageField.name}
+              toolparamdescription={paramDesc(messageField.name, messageField)}
               placeholder={getFieldPlaceholder(messageField) || getFieldLabel(messageField)}
               required={isRequiredField(messageField)}
               className={`w-full min-h-[105px] px-4 py-3 rounded-[3px] border ${errors[messageField.name] ? "border-red-500" : dynamicBorderColor} bg-transparent ${dynamicTextColor} text-[14px] outline-none resize-none ${dynamicPlaceholderColor}`}
@@ -1028,6 +1100,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
             <input
               type="file"
               name={fileField.name}
+              toolparamdescription={paramDesc(fileField.name, fileField)}
               required={isRequiredField(fileField)}
               className="hidden"
               onChange={(e) => {
@@ -1133,6 +1206,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <input
             type="text"
             name="full_name"
+            toolparamdescription={paramDesc("full_name")}
             placeholder={t("FULLSTÄNDIGT NAMN*", "FULL NAME*")}
             required
             className={`w-full h-[48px] px-4 rounded-[3px] border ${errors.full_name ? "border-red-500" : newsletterBorderColor} bg-transparent ${newsletterTextColor} text-[14px] outline-none ${newsletterPlaceholderColor}`}
@@ -1143,6 +1217,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <input
             type="email"
             name="email"
+            toolparamdescription={paramDesc("email")}
             placeholder={t("E-POST*", "E-MAIL*")}
             required
             className={`w-full h-[48px] px-4 rounded-[3px] border ${errors.email ? "border-red-500" : newsletterBorderColor} bg-transparent ${newsletterTextColor} text-[14px] outline-none ${newsletterPlaceholderColor}`}
@@ -1152,6 +1227,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <input
             type="tel"
             name="phone"
+            toolparamdescription={paramDesc("phone")}
             placeholder={t("TELEFONNUMMER", "PHONE NUMBER")}
             className={`w-full h-[48px] px-4 rounded-[3px] border ${errors.phone ? "border-red-500" : newsletterBorderColor} bg-transparent ${newsletterTextColor} text-[14px] outline-none ${newsletterPlaceholderColor}`}
             onKeyDown={(e) => {
@@ -1164,6 +1240,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <input
             type="text"
             name="company_name"
+            toolparamdescription={paramDesc("company_name")}
             placeholder={t("FÖRETAGSNAMN", "COMPANY NAME")}
             className={`w-full h-[48px] px-4 rounded-[3px] border ${newsletterBorderColor} bg-transparent ${newsletterTextColor} text-[14px] outline-none ${newsletterPlaceholderColor}`}
             onKeyDown={(e) => { if (/^\d$/.test(e.key)) e.preventDefault(); }}
@@ -1171,6 +1248,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
 
           <textarea
             name="message"
+            toolparamdescription={paramDesc("message")}
             placeholder={t("MEDDELANDE", "MESSAGE")}
             className={`w-full min-h-[105px] px-4 py-3 rounded-[3px] border ${newsletterBorderColor} bg-transparent ${newsletterTextColor} text-[14px] outline-none resize-none ${newsletterPlaceholderColor}`}
           />
@@ -1216,6 +1294,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <input
             type="email"
             name="email"
+            toolparamdescription={paramDesc("email")}
             placeholder={t("E-POST*", "E-MAIL*")}
             required
             className={`w-full h-[48px] px-4 rounded-[3px] border ${errors.email ? "border-red-500" : newsletterBorderColor} bg-transparent ${newsletterTextColor} text-[14px] outline-none ${newsletterPlaceholderColor}`}
@@ -1310,6 +1389,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
         <input
           type="text"
           name="company_name"
+          toolparamdescription={paramDesc("company_name")}
           placeholder={t("FÖRETAGSNAMN*", "COMPANY NAME*")}
           required
           className={`w-full h-[48px] px-4 rounded-[3px] border ${errors.company_name ? "border-red-500" : borderColor} ${textColor} text-[14px] outline-none ${placeholderColor}`}
@@ -1321,6 +1401,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <input
             type="text"
             name="full_name"
+            toolparamdescription={paramDesc("full_name")}
             placeholder={t("FULLSTÄNDIGT NAMN*", "FULL NAME*")}
             required
             className={`h-[48px] px-4 rounded-[3px] border ${errors.full_name ? "border-red-500" : borderColor} ${textColor} text-[14px] outline-none ${placeholderColor}`}
@@ -1331,6 +1412,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <input
             type="tel"
             name="phone"
+            toolparamdescription={paramDesc("phone")}
             placeholder={t("TELEFONNUMMER*", "PHONE NUMBER*")}
             required
             className={`h-[48px] px-4 rounded-[3px] border ${errors.phone ? "border-red-500" : borderColor} ${textColor} text-[14px] outline-none ${placeholderColor}`}
@@ -1346,6 +1428,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <input
             type="email"
             name="email"
+            toolparamdescription={paramDesc("email")}
             placeholder={t("E-POST*", "E-MAIL*")}
             required
             className={`h-12 px-4 rounded-[3px] border ${errors.email ? "border-red-500" : borderColor} ${textColor} text-[14px] outline-none ${placeholderColor}`}
@@ -1356,6 +1439,8 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
           <div className="relative w-full">
             <select
               name="area"
+              toolparamdescription={paramDesc("area")}
+              aria-label={t("Önskad språktjänst", "Area of interest")}
               required
               className={`w-full h-[48px] px-4 pr-10 rounded-[3px] border ${borderColor} ${textColor} text-[14px] outline-none appearance-none`}
             >
@@ -1377,6 +1462,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
 
         <textarea
           name="message"
+          toolparamdescription={paramDesc("message")}
           placeholder={t("MEDDELANDE", "MESSAGE")}
           className={`w-full min-h-[105px] px-4 py-3 rounded-[3px] border ${borderColor} ${textColor} text-[14px] outline-none resize-none ${placeholderColor}`}
         />
@@ -1388,6 +1474,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
   <input
     type="file"
     name="file"
+    toolparamdescription={paramDesc("file")}
     className="hidden"
     onChange={(e) => {
       if (e.target.files && e.target.files[0]) {

@@ -127,6 +127,7 @@ export default function TeamSection({ section, sectionId, index = 0 }) {
                       {m.email && (
                         <a
                           href={`mailto:${m.email}`}
+                          aria-label={`${lang === "sv" ? "Skicka e-post till" : "Send email to"} ${m.name || m.email}`}
                           className="absolute top-4 right-4  flex items-center justify-center z-20"
                         >
                          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
