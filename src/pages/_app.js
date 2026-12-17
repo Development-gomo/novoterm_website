@@ -43,7 +43,9 @@ const montserrat = Montserrat({
 });
 
 const merriweather = Merriweather({
-  subsets: ["latin-ext"],
+  // "latin" covers Swedish and English and is the subset that gets preloaded;
+  // latin-ext characters still load on demand.
+  subsets: ["latin"],
   style: ["normal", "italic"],
   weight: ["300", "400", "600"],
   variable: "--font-merriweather",

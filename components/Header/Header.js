@@ -100,7 +100,7 @@ export default function Header({
       <div className=" mx-auto flex justify-between items-center py-4 px-6 lg:py-4 lg:px-0 web-width">
 
         {/* Logo */}
-        <Link href="/" className="shrink-0">
+        <Link href="/" prefetch={false} className="shrink-0">
           {logo && (
             <Image
               src={logo}

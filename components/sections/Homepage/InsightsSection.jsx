@@ -24,7 +24,10 @@
         "/default-blog.jpg";
 
     const clean = plainTextFromHtml(post?.content?.rendered || "");
-    const words = clean.trim() ? clean.trim().split(/\s+/).length : 0;
+    // Server-prefetched posts carry a wordCount instead of their full content.
+    const words = typeof post?.wordCount === "number"
+        ? post.wordCount
+        : clean.trim() ? clean.trim().split(/\s+/).length : 0;
     const readTimeLabel = lang === "en" ? "min read" : "min läsning";
 
     return {
@@ -48,13 +51,17 @@
     }) {
     const router = useRouter();
     const lang = router.locale || DEFAULT_LANG;
-    const [slides, setSlides] = useState(
-        Array.isArray(initialSlides)
+    // The page already ships these posts (refreshed every minute), so only ask
+    // WordPress from the browser when the server prefetch came back empty.
+    const hasPrefetchedPosts = Array.isArray(initialSlides) && initialSlides.length > 0;
+    const [fetchedSlides, setFetchedSlides] = useState([]);
+    const slides = hasPrefetchedPosts
         ? visiblePosts(initialSlides).slice(0, MAX_SLIDES).map((post) => formatPostToSlide(post, lang))
-        : []
-    );
+        : fetchedSlides;
 
     useEffect(() => {
+        if (hasPrefetchedPosts) return undefined;
+
         let cancelled = false;
         async function loadPosts() {
         try {
@@ -72,7 +79,7 @@
             .map((post) => formatPostToSlide(post, lang));
 
             if (!cancelled && formatted.length > 0) {
-            setSlides(formatted);
+            setFetchedSlides(formatted);
             }
         } catch (e) {
             console.log("INSIGHTS FETCH ERROR:", e);
@@ -83,7 +90,7 @@
         return () => {
         cancelled = true;
         };
-    }, [lang]);
+    }, [lang, hasPrefetchedPosts]);
 
     return (
         <section className="relative w-full py-15 md:py-[100px] bg-[#E3EDFF]">

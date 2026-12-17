@@ -41,6 +41,7 @@ export default function LanguageSwitcher({ languages = [], translations = null }
       <Link
         href={href}
         locale={otherLocale}
+        prefetch={false}
         className="block w-6 h-6 rounded-full overflow-hidden cursor-pointer"
         aria-label={otherLang.native_name}
       >

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
+import DeferredSwiper from "../../ui/DeferredSwiper";
 import { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/router";
-import { Swiper, SwiperSlide } from "swiper/react";
+import { SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -195,7 +196,7 @@ export default function TranslatorQuoteSection({ section, sectionId, lang: langP
         )}
 
         <div className="relative z-10 web-width mx-auto w-full px-6 md:px-0">
-          <Swiper
+          <DeferredSwiper
             modules={[Navigation]}
             slidesPerView={1}
             loop={slides.length > 1}
@@ -289,7 +290,7 @@ export default function TranslatorQuoteSection({ section, sectionId, lang: langP
                 </SwiperSlide>
               );
             })}
-          </Swiper>
+          </DeferredSwiper>
           <style jsx global>{`
             .customer-quote-fullwidth-swiper {
               overflow: hidden;

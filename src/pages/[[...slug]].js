@@ -216,7 +216,8 @@ export async function getStaticProps({ params, locale, preview, previewData }) {
           };
         });
         initialArticles = {
-          posts,
+          // Only the articles grid needs the full list; sliders use insightPosts.
+          posts: hasArticlesSection ? posts : [],
           insightPosts: visiblePosts(posts).slice(0, INSIGHTS_PREFETCH_LIMIT),
           totalPages,
         };

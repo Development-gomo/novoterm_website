@@ -1,8 +1,9 @@
-import { Swiper, SwiperSlide } from "swiper/react";
+import { SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import Image from "next/image";
+import DeferredSwiper from "../../ui/DeferredSwiper";
 import { useRef, useState, useEffect } from "react";
 import { pickWpImageUrl } from "../../../lib/wpImage";
 import { wpRestUrl } from "../../../lib/api";
@@ -103,7 +104,7 @@ export default function QuoteSlider({ slides = [], isDark = false, prevRef: extP
         </div>
       )}
 
-      <Swiper
+      <DeferredSwiper
         modules={[Navigation]}
         spaceBetween={24}
         slidesPerView={1}
@@ -220,7 +221,7 @@ export default function QuoteSlider({ slides = [], isDark = false, prevRef: extP
             </SwiperSlide>
           );
         })}
-      </Swiper>
+      </DeferredSwiper>
 
     <style jsx global>{`
       .quote-swiper .swiper-wrapper { align-items: stretch; }

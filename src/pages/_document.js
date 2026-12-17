@@ -32,7 +32,9 @@ class MyDocument extends Document {
           {siteOrigin ? <link rel="dns-prefetch" href={siteOrigin} /> : null}
           {/* Keep third-party hints lightweight so they do not contend with LCP. */}
           <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-          <link rel="dns-prefetch" href="https://consent.cookiebot.com" />
+          {/* GTM loads Cookiebot from cookiebot.eu; connecting early shows the consent banner sooner. */}
+          <link rel="preconnect" href="https://consent.cookiebot.eu" />
+          <link rel="dns-prefetch" href="https://consentcdn.cookiebot.eu" />
         </Head>
 
         <body className="antialiased">
