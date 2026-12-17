@@ -2,9 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import DotIndicator from "../../ui/DotIndicator";
 import { pickWpImageUrl } from "../../../lib/wpImage";
+import { clientLogoAlt } from "../../../lib/imageAlt";
+import { useRouter } from "next/router";
 import { getSectionBackground, isDarkSectionColor } from "../../../lib/sectionTheme";
 
 export default function LogoSection({ section, sectionId, optionsLogos = [] }) {
+  const lang = useRouter()?.locale === "en" ? "en" : "sv";
   const {
     section_theme = "#E3EDFF",
     section_label,
@@ -47,10 +50,8 @@ export default function LogoSection({ section, sectionId, optionsLogos = [] }) {
         ""
       );
     };
-    const getLogoAlt = (item) => {
-      const field = item?.logo;
-      return typeof field === "object" ? field?.alt || "" : "";
-    };
+    // WordPress alt text, else the client's name from the file name.
+    const getLogoAlt = (item) => clientLogoAlt(item?.logo, lang);
 
     return (
       <section
@@ -117,11 +118,15 @@ export default function LogoSection({ section, sectionId, optionsLogos = [] }) {
                 <div className="flex logo-carousel-track">
                   {track.map((item, i) => {
                     const imgUrl = getLogoUrl(item);
-                    const imgAlt = getLogoAlt(item);
+                    // The track repeats the list once for a seamless loop; the
+                    // repeat is decorative, so each logo is announced only once.
+                    const isRepeat = i >= optionsLogos.length;
+                    const imgAlt = isRepeat ? "" : getLogoAlt(item);
 
                     return (
                       <div
                         key={i}
+                        aria-hidden={isRepeat || undefined}
                         className={`flex-shrink-0 flex items-center justify-center mx-1 px-6 py-4 rounded-[3px] border ${
                           isDark ? "bg-[#d7e5f5] border-[]" : "bg-[#CCD8EE] border-[#CCD8EE]"
                         }`}
@@ -236,7 +241,7 @@ export default function LogoSection({ section, sectionId, optionsLogos = [] }) {
                   const imgUrl = !field ? "" :
                     typeof field === "string" ? field :
                     pickWpImageUrl(field, "card") || field?.url || field?.source_url || "";
-                  const imgAlt = typeof field === "object" ? field?.alt || "" : "";
+                  const imgAlt = clientLogoAlt(field, lang);
 
                   return (
                     <div

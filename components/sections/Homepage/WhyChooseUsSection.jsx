@@ -1,11 +1,14 @@
 
 import Image from "next/image";
+import { useRouter } from "next/router";
+import { photoAlt } from "../../../lib/imageAlt";
 import Link from "next/link";
 import DotIndicator from "../../ui/DotIndicator";
 import { wpToPath } from "../../../lib/api";
 
 
 export default function WhyChooseUsSection({ left_column, right_column }) {
+  const altLang = useRouter()?.locale === "en" ? "en" : "sv";
   const { why_items, left_image } = left_column || {};
   const {
     section_label,
@@ -54,7 +57,7 @@ export default function WhyChooseUsSection({ left_column, right_column }) {
             <div className="w-full max-w-[286px] h-auto md:h-[340px]">
               <Image
                 src={leftImgUrl}
-                alt="Why choose us left image"
+                alt={photoAlt(left_image, altLang)}
                 width={286}
                 height={340}
                 className="rounded-[3px] object-cover w-full h-auto"
@@ -97,7 +100,7 @@ export default function WhyChooseUsSection({ left_column, right_column }) {
             <div className="w-full max-w-[549px] h-auto md:h-[575px]">
               <Image
                 src={rightImgUrl}
-                alt="Why choose us right image"
+                alt={photoAlt(right_image, altLang)}
                 width={549}
                 height={575}
                 className="rounded-[3px] object-cover w-full h-auto"

@@ -5,6 +5,8 @@ import DotIndicator from "../../ui/DotIndicator";
 import MarketingConsentVideoEmbed from "../../ui/MarketingConsentVideoEmbed";
 import { wpToPath } from "../../../lib/api";
 import { getYouTubeNoCookieEmbedUrl } from "../../../lib/videoEmbed";
+import { photoAlt } from "../../../lib/imageAlt";
+import { useRouter } from "next/router";
 
 /** Detect if a URL is a local/direct video file */
 function isVideoFile(url) {
@@ -31,6 +33,7 @@ export default function AboutSection({
   media_type = "image",
   page_type = "homepage",
 }) {
+  const altLang = useRouter()?.locale === "en" ? "en" : "sv";
   const [videoPlaying, setVideoPlaying] = useState(false);
 
   const imgUrl        = resolveImageUrl(image);
@@ -59,7 +62,7 @@ export default function AboutSection({
           >
             <Image
               src={thumbUrl}
-              alt={video_thumbnail?.alt || "Video thumbnail"}
+              alt={photoAlt(video_thumbnail, altLang, altLang === "en" ? "Video about Novoterm" : "Video om Novoterm")}
               fill
               sizes={sizes}
               className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -125,7 +128,7 @@ export default function AboutSection({
         <div className="relative w-full rounded-[3px] overflow-hidden" style={{ aspectRatio: "3 / 2" }}>
           <Image
             src={imgUrl}
-            alt={image?.alt || "About image"}
+            alt={photoAlt(image, altLang, altLang === "en" ? "The Novoterm team" : "Novoterms team")}
             fill
             sizes={sizes}
             className="object-cover"

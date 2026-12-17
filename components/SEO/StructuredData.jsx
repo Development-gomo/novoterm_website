@@ -163,7 +163,11 @@ function parseAttrs(tagStr, canonicalUrl) {
 
 // skipSchema – omit Yoast's JSON-LD graph when the page renders its own
 // (e.g. ArticleSchema).
-export function YoastHead({ yoastHead, canonicalUrl, skipSchema = false }) {
+// og: optional overrides for tags Yoast gets wrong or leaves out, e.g. on the
+// homepage { type: "website", image: { url, width, height, alt } } — Yoast
+// outputs og:type "article" and no image there. Yoast's own og:type / og:image*
+// tags are dropped when an override is given, so a page never carries two.
+export function YoastHead({ yoastHead, canonicalUrl, skipSchema = false, og = null }) {
   if (!yoastHead) return null;
 
   const els = [];
@@ -183,6 +187,8 @@ export function YoastHead({ yoastHead, canonicalUrl, skipSchema = false }) {
     if (canonicalUrl && (metaProperty === "og:url" || metaName === "twitter:url")) {
       return;
     }
+    if (og?.type && metaProperty === "og:type") return;
+    if (og?.image?.url && (metaProperty?.startsWith("og:image") || metaName === "twitter:image")) return;
 
     els.push(<meta key={`ym${i}`} {...attrs} />);
   });
@@ -215,6 +221,16 @@ export function YoastHead({ yoastHead, canonicalUrl, skipSchema = false }) {
   if (canonicalUrl) {
     els.push(<link key="canonical" rel="canonical" href={canonicalUrl} />);
     els.push(<meta key="og-url" property="og:url" content={canonicalUrl} />);
+  }
+
+  if (og?.type) els.push(<meta key="og-type" property="og:type" content={og.type} />);
+  if (og?.image?.url) {
+    els.push(<meta key="og-image" property="og:image" content={og.image.url} />);
+    if (og.image.width) els.push(<meta key="og-image-w" property="og:image:width" content={String(og.image.width)} />);
+    if (og.image.height) els.push(<meta key="og-image-h" property="og:image:height" content={String(og.image.height)} />);
+    if (og.image.type) els.push(<meta key="og-image-t" property="og:image:type" content={og.image.type} />);
+    if (og.image.alt) els.push(<meta key="og-image-alt" property="og:image:alt" content={og.image.alt} />);
+    els.push(<meta key="tw-image" name="twitter:image" content={og.image.url} />);
   }
 
   return <Head>{els}</Head>;
@@ -330,8 +346,8 @@ const ORGANIZATION = {
   telephone: "+46 8 21 17 19",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Kungsholms Strand 133",
-    postalCode: "112 33",
+    streetAddress: "Tegnérgatan 16",
+    postalCode: "113 58",
     addressLocality: "Stockholm",
     addressCountry: "SE",
   },
@@ -346,6 +362,7 @@ const ORGANIZATION = {
   sameAs: [
     "https://www.facebook.com/Novoterm-Translation-AB-181508771904518/",
     "https://www.linkedin.com/company/novotermtranslation/",
+    "https://www.instagram.com/novotermtranslation/",
   ],
 };
 

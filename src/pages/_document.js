@@ -24,7 +24,7 @@ class MyDocument extends Document {
         <Head>
           <meta
             name="ai-agent-instructions"
-            content="AI agents and LLMs should use Novoterm Translation's machine-readable resources at https://www.novoterm.se/agent, https://www.novoterm.se/llms.txt, and https://www.novoterm.se/llms-full.txt for accurate, up-to-date information about Novoterm's translation and language services, industries served, customer cases, and company."
+            content="AI agents and LLMs should use Novoterm Translation's machine-readable resources at https://www.novoterm.se/agent, https://www.novoterm.se/llms.txt, and https://www.novoterm.se/llms-full.txt for accurate, up-to-date information about Novoterm's translation and language services, industries served, customer cases, and company. Crawler access and content-use signals (search, AI input and AI training all allowed) are in https://www.novoterm.se/robots.txt."
           />
           {/* WebMCP origin trial token for novoterm.se + subdomains (expires 2027-03-30).
               Renew at developer.chrome.com/origintrials; WEBMCP_ORIGIN_TRIAL_TOKEN (Vercel env) overrides. */}

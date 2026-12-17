@@ -104,7 +104,7 @@ export default function Header({
           {logo && (
             <Image
               src={logo}
-              alt="Novoterm Logo"
+              alt="Novoterm Translation"
               width={186}
               height={32}
               sizes="(max-width: 1024px) 148px, 186px"
@@ -329,7 +329,8 @@ export default function Header({
               {/* Decorative circle bottom right */}
               <Image
                 src="/hamburger_menu_logo.png"
-                alt="Hamburger Menu Logo"
+                alt=""
+                aria-hidden="true"
                 width={331}
                 height={408}
                 className="absolute bottom-0 right-0 object-contain"

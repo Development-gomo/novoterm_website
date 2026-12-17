@@ -110,6 +110,11 @@ const nextConfig = {
           source: "/.well-known/mcp/server-card.json",
           destination: `${AGENT_ORIGIN}/.well-known/mcp/server-card.json`,
         },
+        // MCP discovery document pointing to the server card (Dec 2026).
+        {
+          source: "/.well-known/mcp.json",
+          destination: `${AGENT_ORIGIN}/.well-known/mcp.json`,
+        },
       ],
       afterFiles: [
         {
@@ -182,6 +187,20 @@ const nextConfig = {
           },
         ],
       },
+      // Paths served by the agent deployment: the cache here must keep the
+      // compressed and uncompressed copies apart. Without Vary, it served
+      // gzip/Brotli bodies to clients that ask for none (seen 2026-12-17 on
+      // /llms.txt, /.well-known/ard.json and others). The two HTML pages keep
+      // Next.js's own router values too.
+      ...[
+        "/llms.txt", "/llms-full.txt", "/ai.txt", "/openapi.json", "/api-catalog.json",
+        "/agent/v1/:path*", "/agent/md/:path*", "/mcp", "/mcp/:path*",
+        "/.well-known/ard.json", "/.well-known/api-catalog", "/.well-known/mcp/server-card.json", "/.well-known/mcp.json",
+      ].map((source) => ({ source, headers: [{ key: "Vary", value: "Accept-Encoding" }] })),
+      ...["/agent", "/agent/mcp"].map((source) => ({
+        source,
+        headers: [{ key: "Vary", value: "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding" }],
+      })),
       {
         source: '/uc.js', // Directly matching Cookiebot script URL
         headers: [

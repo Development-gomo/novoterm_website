@@ -116,6 +116,8 @@ export default function FaqSection({ section, sectionId, index = 0 }) {
                   <button
                     type="button"
                     onClick={() => setOpenIndex(isOpen ? null : i)}
+                    aria-expanded={isOpen}
+                    aria-controls={`${sectionId || "faq"}-answer-${i}`}
                     className="w-full flex items-start justify-between text-left bg-[#C4D0E6] px-4 sm:px-6 py-3"
                   >
                     <span className="text-[15px] sm:text-[16px] md:text-[18px] font-semibold text-[#061837] leading-snug pr-4 font-montserrat">
@@ -135,8 +137,12 @@ export default function FaqSection({ section, sectionId, index = 0 }) {
                     </span>
                   </button>
 
-                  {isOpen && (
+                  {/* Always in the server-rendered HTML (hidden while collapsed), so the
+                      visible page text matches the FAQPage JSON-LD above. */}
+                  {(
                     <div
+                      id={`${sectionId || "faq"}-answer-${i}`}
+                      hidden={!isOpen}
                       className="px-4 sm:px-6 py-6 text-[14px] sm:text-[15px] md:text-[16px] text-[#061837] leading-relaxed [&_a]:text-[#2655c4] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_ul]:marker:text-[#2655c4] [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2 [&_ol]:marker:text-[#2655c4] [&_li]:mb-1 [&_p]:mb-2 [&_br]:block [&_br]:content-[''] [&_br]:mb-2 [&_strong]:font-semibold [&_em]:italic"
                       style={{ backgroundColor: "rgba(196, 208, 230, 0.50)" }}
                       dangerouslySetInnerHTML={{ __html: answer }}
