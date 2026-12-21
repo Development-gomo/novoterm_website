@@ -1517,7 +1517,7 @@ export default function ContactForm({ sectionTheme = "light", formId, mode = "co
         )}
 
         {status && (
-          <p className="mt-2 text-[12px] text-white">{status}</p>
+          <p className={`mt-2 text-[12px] ${textColor}`}>{status}</p>
         )}
       </div>
     </form>

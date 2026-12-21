@@ -1,6 +1,7 @@
 
 import Image from "next/image";
 import CF7ContactForm from "../../ui/CF7ContactForm";
+import { getSectionBackground, isDarkSectionColor } from "../../../lib/sectionTheme";
 
 /**
  * Normalize ACF image field
@@ -20,14 +21,20 @@ export default function ContactSection({ section, sectionId, index = 0 }) {
     image,
     form_id,
     section_theme = "dark",
+    background_color,
     section_label,
     acf_fc_layout,
   } = section;
   const imageUrl = getImageUrl(image);
 
-  // Theme-based classes
-  const isDark = section_theme === "dark";
-  const sectionBg = isDark ? "bg-[#061837]" : "bg-[#E3EDFF]";
+  // Background: the color picker (background_color) wins when set,
+  // otherwise fall back to the dark/light section_theme select.
+  const themeValue =
+    typeof background_color === "string" && background_color.trim()
+      ? background_color
+      : section_theme;
+  const sectionBackground = getSectionBackground(themeValue);
+  const isDark = isDarkSectionColor(themeValue);
   const labelColor = isDark ? "text-white/70" : "text-[#061837]";
 
   const formatLabel = (layout) => {
@@ -43,7 +50,8 @@ export default function ContactSection({ section, sectionId, index = 0 }) {
   return (
     <section
       id={sectionId}
-      className={`w-full ${sectionBg}  py-[60px] sm:py-[80px] lg:py-[100px] ${isDark ? 'text-white' : 'text-[#061837]'}`}
+      className={`w-full py-[60px] sm:py-[80px] lg:py-[100px] ${isDark ? 'text-white' : 'text-[#061837]'}`}
+      style={{ backgroundColor: sectionBackground }}
     >
       <div className="web-width mx-auto px-6 md:px-0">
 
@@ -106,7 +114,7 @@ export default function ContactSection({ section, sectionId, index = 0 }) {
 
               {/* FORM */}
               <div className="w-full lg:flex-1">
-                <CF7ContactForm formId={form_id} sectionTheme={section_theme} />
+                <CF7ContactForm formId={form_id} sectionTheme={isDark ? "dark" : "light"} />
               </div>
 
             </div>
