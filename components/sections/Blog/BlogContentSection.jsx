@@ -96,6 +96,14 @@ function replaceYouTubeIframesWithSlots(html = "", lang = DEFAULT_LANG) {
   });
 }
 
+// Wide tables scroll sideways inside this wrapper instead of stretching the
+// page on phones. Styles live in globals.css (.article-content).
+function wrapTables(html = "") {
+  return html
+    .replace(/<table\b/gi, '<div class="article-table" tabindex="0"><table')
+    .replace(/<\/table>/gi, "</table></div>");
+}
+
 function ConsentVideoPortals({ containerRef, html }) {
   const [slots, setSlots] = useState([]);
 
@@ -174,7 +182,7 @@ function ArticleContent({ html: rawHtml = "" }) {
   const containerRef = useRef(null);
   const { locale } = useRouter();
   const lang = locale || DEFAULT_LANG;
-  const html = useMemo(() => replaceYouTubeIframesWithSlots(rawHtml, lang), [rawHtml, lang]);
+  const html = useMemo(() => wrapTables(replaceYouTubeIframesWithSlots(rawHtml, lang)), [rawHtml, lang]);
   // Memoized so parent re-renders reuse the same elements: React 19 otherwise
   // rewrites innerHTML on every render, wiping out the portaled video embeds.
   const parts = useMemo(() => buildArticleParts(html), [html]);
@@ -514,8 +522,8 @@ export default function BlogContentSection({ section }) {
           </div>
 
           {/* RIGHT CONTENT */}
-          <div className="flex-1">
-            <div className="prose max-w-none [&_h2]:font-montserrat [&_h2]:text-[28px] [&_h2]:font-semibold [&_h2]:leading-snug [&_h2]:mb-4 [&_h3]:font-montserrat [&_h3]:text-[22px] [&_h3]:font-semibold [&_h3]:leading-snug [&_h3]:mb-3 [&_p]:font-cabin [&_p]:text-[16px] [&_p]:leading-[1.7] [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_li]:mb-2 [&_li]:font-cabin [&_li]:text-[16px] [&_li::marker]:text-[#2555C4] [&_a]:text-[#2555C4] [&_a:hover]:underline [&_a:hover]:text-[#2555C4]">
+          <div className="flex-1 min-w-0">
+            <div className="article-content prose max-w-none [&_h2]:font-montserrat [&_h2]:text-[28px] [&_h2]:font-semibold [&_h2]:leading-snug [&_h2]:mb-4 [&_h3]:font-montserrat [&_h3]:text-[22px] [&_h3]:font-semibold [&_h3]:leading-snug [&_h3]:mb-3 [&_p]:font-cabin [&_p]:text-[16px] [&_p]:leading-[1.7] [&_p]:mb-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_li]:mb-2 [&_li]:font-cabin [&_li]:text-[16px] [&_li::marker]:text-[#2555C4] [&_a]:text-[#2555C4] [&_a:hover]:underline [&_a:hover]:text-[#2555C4]">
               <ArticleContent html={processedContent || content} />
             </div>
 

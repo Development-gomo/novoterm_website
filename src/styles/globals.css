@@ -210,3 +210,35 @@ font-family: var(--font-merriweather), serif;
     display: none;
   }
 }
+
+/* Tables inside article content */
+.article-content .article-table {
+  margin: 32px 0;
+  overflow-x: auto;
+}
+.article-content table {
+  width: 100%;
+  min-width: 600px;
+  border: 1px solid #d1dae8;
+  border-collapse: collapse;
+  font-family: var(--font-cabin);
+  font-size: 16px;
+  line-height: 1.6;
+  color: #061837;
+}
+.article-content :is(th, td) {
+  padding: 14px 16px;
+  border: 1px solid #d1dae8;
+  text-align: left;
+  vertical-align: top;
+}
+.article-content th {
+  background: #061837;
+  color: #fff;
+  font-family: var(--font-montserrat);
+  font-size: 15px;
+  font-weight: 600;
+}
+.article-content tbody tr:nth-child(even) {
+  background: #f4f7fb;
+}
